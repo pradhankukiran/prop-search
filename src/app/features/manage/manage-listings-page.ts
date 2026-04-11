@@ -1,8 +1,7 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { Component, computed, inject } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { catchError, of, tap } from 'rxjs';
 import type { ManagedListing } from '../../core/data/models';
 import { PropertyApiService } from '../../core/services/property-api.service';
 
@@ -109,14 +108,13 @@ export class ManageListingsPage {
   private readonly api = inject(PropertyApiService);
 
   protected readonly placeholders = [1, 2, 3, 4];
-  protected readonly loading = signal(true);
-  protected readonly listings = toSignal(
-    this.api.getManagedListings().pipe(
-      catchError(() => of([] as ManagedListing[])),
-      tap(() => this.loading.set(false)),
-    ),
-    { initialValue: [] as ManagedListing[] },
-  );
+
+  private readonly listingsResource = rxResource({
+    stream: () => this.api.getManagedListings(),
+  });
+
+  protected readonly loading = computed(() => this.listingsResource.isLoading());
+  protected readonly listings = computed<ManagedListing[]>(() => this.listingsResource.value() ?? []);
 
   protected readonly pipelineSummary = computed(() => {
     const listings = this.listings();

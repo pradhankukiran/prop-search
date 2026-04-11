@@ -1,10 +1,10 @@
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { httpResource } from '@angular/common/http';
+import { Component, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { catchError, map, of, switchMap, tap } from 'rxjs';
+import { map } from 'rxjs';
 import type { PropertyDetail } from '../../core/data/models';
-import { PropertyApiService } from '../../core/services/property-api.service';
 import { SavedPropertyStore } from '../../core/services/saved-property-store';
 
 @Component({
@@ -179,26 +179,17 @@ import { SavedPropertyStore } from '../../core/services/saved-property-store';
 })
 export class ListingPage {
   private readonly route = inject(ActivatedRoute);
-  private readonly api = inject(PropertyApiService);
   protected readonly savedStore = inject(SavedPropertyStore);
-
-  protected readonly loading = signal(true);
 
   private readonly listingId = toSignal(
     this.route.paramMap.pipe(map((params) => params.get('id') ?? '')),
     { initialValue: '' },
   );
 
-  protected readonly property = toSignal(
-    toObservable(this.listingId).pipe(
-      tap(() => this.loading.set(true)),
-      switchMap((id) =>
-        this.api.getProperty(id).pipe(
-          catchError(() => of(undefined)),
-          tap(() => this.loading.set(false)),
-        ),
-      ),
-    ),
-    { initialValue: undefined as PropertyDetail | undefined },
+  private readonly propertyResource = httpResource<PropertyDetail>(() =>
+    this.listingId() ? `/api/properties/${this.listingId()}` : undefined,
   );
+
+  protected readonly loading = computed(() => this.propertyResource.isLoading());
+  protected readonly property = computed(() => this.propertyResource.value());
 }

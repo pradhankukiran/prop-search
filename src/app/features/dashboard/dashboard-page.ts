@@ -1,8 +1,7 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { Component, computed, inject } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { catchError, of, tap } from 'rxjs';
 import type { DashboardOverview } from '../../core/data/models';
 import { PropertyApiService } from '../../core/services/property-api.service';
 
@@ -136,14 +135,13 @@ export class DashboardPage {
   private readonly api = inject(PropertyApiService);
 
   protected readonly placeholders = [1, 2, 3, 4];
-  protected readonly loading = signal(true);
-  protected readonly overview = toSignal(
-    this.api.getDashboardOverview().pipe(
-      catchError(() => of(EMPTY_DASHBOARD)),
-      tap(() => this.loading.set(false)),
-    ),
-    { initialValue: EMPTY_DASHBOARD },
-  );
+
+  private readonly overviewResource = rxResource({
+    stream: () => this.api.getDashboardOverview(),
+  });
+
+  protected readonly loading = computed(() => this.overviewResource.isLoading());
+  protected readonly overview = computed(() => this.overviewResource.value() ?? EMPTY_DASHBOARD);
 
   protected readonly viewsPolyline = computed(() => this.buildPolyline('views', 11_500));
   protected readonly leadsPolyline = computed(() => this.buildPolyline('leads', 80));
