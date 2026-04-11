@@ -15,6 +15,7 @@ import {
 import { PropertyApiService } from '../../core/services/property-api.service';
 import { SavedPropertyStore } from '../../core/services/saved-property-store';
 import { PropertyCard } from '../../shared/ui/property-card';
+import { PropertyQuickView } from '../../shared/ui/property-quick-view';
 import { MarketMap } from '../../shared/ui/market-map';
 
 const EMPTY_SEARCH_RESPONSE: SearchResponse = {
@@ -206,6 +207,7 @@ const EMPTY_SEARCH_RESPONSE: SearchResponse = {
                     [selected]="selectedPropertyId() === property.id"
                     (selectProperty)="selectedPropertyId.set($event)"
                     (toggleSaved)="savedStore.toggle($event)"
+                    (quickView)="quickView.open($event)"
                   />
                 </div>
               </div>
@@ -279,6 +281,7 @@ const EMPTY_SEARCH_RESPONSE: SearchResponse = {
 export class SearchPage {
   private readonly api = inject(PropertyApiService);
   protected readonly savedStore = inject(SavedPropertyStore);
+  protected readonly quickView = inject(PropertyQuickView);
 
   protected readonly propertyTypes = PROPERTY_TYPES;
   protected readonly countOptions = [1, 2, 3, 4, 5];

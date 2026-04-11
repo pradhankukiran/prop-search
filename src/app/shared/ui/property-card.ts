@@ -92,14 +92,24 @@ import type { PropertySummary } from '../../core/data/models';
                 {{ property().price | currency: 'USD' : 'symbol' : '1.0-0' }}
               </p>
             </div>
-            <div class="grid grid-cols-2 gap-3 text-right text-sm text-[var(--muted)]">
-              <div>
-                <p class="text-[0.68rem] uppercase tracking-[0.22em]">Yield</p>
-                <p class="mt-1 font-semibold text-[var(--ink)]">{{ property().yieldEstimate }}%</p>
-              </div>
-              <div>
-                <p class="text-[0.68rem] uppercase tracking-[0.22em]">Saves</p>
-                <p class="mt-1 font-semibold text-[var(--ink)]">{{ property().saveCount }}</p>
+            <div class="flex items-end gap-3">
+              <button
+                type="button"
+                class="border border-[var(--line)] px-3 py-2 text-xs font-semibold uppercase tracking-[0.22em] text-[var(--muted)] transition hover:border-[var(--ink)] hover:text-[var(--ink)]"
+                [attr.aria-label]="'Quick view ' + property().title"
+                (click)="quickView.emit(property())"
+              >
+                Quick view
+              </button>
+              <div class="grid grid-cols-2 gap-3 text-right text-sm text-[var(--muted)]">
+                <div>
+                  <p class="text-[0.68rem] uppercase tracking-[0.22em]">Yield</p>
+                  <p class="mt-1 font-semibold text-[var(--ink)]">{{ property().yieldEstimate }}%</p>
+                </div>
+                <div>
+                  <p class="text-[0.68rem] uppercase tracking-[0.22em]">Saves</p>
+                  <p class="mt-1 font-semibold text-[var(--ink)]">{{ property().saveCount }}</p>
+                </div>
               </div>
             </div>
           </div>
@@ -116,4 +126,5 @@ export class PropertyCard {
 
   readonly selectProperty = output<string>();
   readonly toggleSaved = output<PropertySummary>();
+  readonly quickView = output<PropertySummary>();
 }
