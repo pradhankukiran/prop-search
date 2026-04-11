@@ -54,6 +54,7 @@ const EMPTY_DASHBOARD: DashboardOverview = {
           }
         </div>
 
+        @defer (on viewport) {
         <div class="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1.3fr)_420px]">
           <section class="glass-panel p-6">
             <div class="flex items-center justify-between gap-4">
@@ -127,6 +128,12 @@ const EMPTY_DASHBOARD: DashboardOverview = {
             </section>
           </aside>
         </div>
+        } @placeholder {
+          <div class="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1.3fr)_420px]">
+            <div class="glass-panel h-[480px] animate-pulse"></div>
+            <div class="glass-panel h-[480px] animate-pulse"></div>
+          </div>
+        }
       }
     </section>
   `,

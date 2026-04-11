@@ -1,4 +1,4 @@
-import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
+import { CurrencyPipe, DatePipe, DecimalPipe, NgOptimizedImage } from '@angular/common';
 import { httpResource } from '@angular/common/http';
 import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -9,14 +9,14 @@ import { SavedPropertyStore } from '../../core/services/saved-property-store';
 
 @Component({
   selector: 'app-listing-page',
-  imports: [CurrencyPipe, DatePipe, DecimalPipe, RouterLink],
+  imports: [CurrencyPipe, DatePipe, DecimalPipe, NgOptimizedImage, RouterLink],
   template: `
     <section class="page-shell">
       @if (property(); as property) {
         <div class="hero-panel overflow-hidden">
           <div class="grid gap-0 xl:grid-cols-[minmax(0,1.15fr)_460px]">
             <div class="relative min-h-[460px] overflow-hidden">
-              <img class="h-full w-full object-cover" [src]="property.coverImage" [alt]="property.title" />
+              <img class="h-full w-full object-cover" [ngSrc]="property.coverImage" [alt]="property.title" fill priority />
               <div class="absolute inset-x-0 bottom-0 h-40 bg-black/45"></div>
               <div class="absolute left-6 top-6 flex flex-wrap gap-2">
                 @for (badge of property.badges; track badge) {
@@ -128,7 +128,7 @@ import { SavedPropertyStore } from '../../core/services/saved-property-store';
               <div class="mt-6 grid gap-4 md:grid-cols-3">
                 @for (image of property.gallery; track image) {
                   <div class="overflow-hidden rounded-[24px]">
-                    <img class="h-[200px] w-full object-cover transition duration-500 hover:scale-[1.03]" [src]="image" [alt]="property.title" />
+                    <img class="h-[200px] w-full object-cover transition duration-500 hover:scale-[1.03]" [ngSrc]="image" [alt]="property.title" width="400" height="200" loading="lazy" />
                   </div>
                 }
               </div>
@@ -141,7 +141,7 @@ import { SavedPropertyStore } from '../../core/services/saved-property-store';
             <section class="glass-panel p-5">
               <p class="eyebrow">Listing agent</p>
               <div class="mt-4 flex items-center gap-4">
-                <img class="h-16 w-16 rounded-full object-cover" [src]="property.agent.avatar" [alt]="property.agent.name" />
+                <img class="h-16 w-16 rounded-full object-cover" [ngSrc]="property.agent.avatar" [alt]="property.agent.name" width="64" height="64" loading="lazy" />
                 <div>
                   <p class="text-lg font-semibold text-[var(--ink)]">{{ property.agent.name }}</p>
                   <p class="text-sm text-[var(--muted)]">{{ property.agent.title }}</p>
