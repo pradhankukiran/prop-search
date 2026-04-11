@@ -1,5 +1,5 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { catchError, debounceTime, of, switchMap, tap } from 'rxjs';
@@ -297,7 +297,6 @@ export class SearchPage {
   protected readonly page = signal(1);
   protected readonly pageSize = signal(DEFAULT_SEARCH_PAGE_SIZE);
   protected readonly loading = signal(true);
-  protected readonly selectedPropertyId = signal('');
   private readonly searchRequest = computed(() => ({
     filters: this.filters(),
     page: this.page(),
@@ -321,23 +320,14 @@ export class SearchPage {
     { initialValue: EMPTY_SEARCH_RESPONSE },
   );
 
-  constructor() {
-    effect(
-      () => {
-        const items = this.results().items;
-        const selected = this.selectedPropertyId();
-
-        if (items.length === 0) {
-          this.selectedPropertyId.set('');
-          return;
-        }
-
-        if (!items.some((property) => property.id === selected)) {
-          this.selectedPropertyId.set(items[0].id);
-        }
-      }
-    );
-  }
+  protected readonly selectedPropertyId = linkedSignal<PropertySummary[], string>({
+    source: () => this.results().items,
+    computation: (items, previous) => {
+      if (items.length === 0) return '';
+      if (previous && items.some((property) => property.id === previous.value)) return previous.value;
+      return items[0].id;
+    },
+  });
 
   protected patchFilters(patch: Partial<SearchFilters>) {
     this.filters.update((current) => ({ ...current, ...patch }));

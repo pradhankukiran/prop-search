@@ -1,5 +1,5 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -166,7 +166,6 @@ export class ListingEditorPage {
 
   protected readonly loading = signal(false);
   protected readonly saving = signal(false);
-  protected readonly attemptedSubmit = signal(false);
 
   protected readonly form = this.fb.nonNullable.group({
     title: ['', [Validators.required, Validators.minLength(10)]],
@@ -184,6 +183,11 @@ export class ListingEditorPage {
     this.route.paramMap.pipe(map((params) => params.get('id'))),
     { initialValue: null },
   );
+
+  protected readonly attemptedSubmit = linkedSignal({
+    source: this.editingId,
+    computation: () => false,
+  });
 
   protected readonly formValue = toSignal(
     this.form.valueChanges.pipe(startWith(this.form.getRawValue())),
