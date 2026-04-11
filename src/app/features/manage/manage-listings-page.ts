@@ -1,13 +1,14 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, computed, inject } from '@angular/core';
+import { type CdkDragDrop, CdkDrag, CdkDropList, moveItemInArray, transferArrayItem } from '@angular/cdk/drag-drop';
+import { Component, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import type { ManagedListing } from '../../core/data/models';
+import type { ListingStage, ManagedListing } from '../../core/data/models';
 import { PropertyApiService } from '../../core/services/property-api.service';
 
 @Component({
   selector: 'app-manage-listings-page',
-  imports: [CurrencyPipe, DatePipe, RouterLink],
+  imports: [CurrencyPipe, DatePipe, RouterLink, CdkDropList, CdkDrag],
   template: `
     <section class="page-shell">
       <div class="hero-panel overflow-hidden px-6 py-6 md:px-8 md:py-8">
@@ -43,61 +44,48 @@ import { PropertyApiService } from '../../core/services/property-api.service';
           }
         </div>
       } @else {
-        <div class="mt-6 grid gap-4 xl:grid-cols-2">
-          @for (listing of listings(); track listing.id) {
-            <article class="glass-panel overflow-hidden">
-              <div class="grid md:grid-cols-[220px_minmax(0,1fr)]">
-                <img class="h-full min-h-[220px] w-full object-cover" [src]="listing.coverImage" [alt]="listing.title" />
-                <div class="p-5">
-                  <div class="flex items-start justify-between gap-4">
-                    <div>
-                      <p class="eyebrow">{{ listing.neighborhood }}</p>
-                      <h2 class="mt-2 font-display text-[1.85rem] leading-none text-[var(--ink)]">{{ listing.title }}</h2>
-                      <p class="mt-3 text-sm text-[var(--muted)]">{{ listing.lastUpdated | date: 'MMM d, y' }}</p>
-                    </div>
-                    <span class="status-pill" [class.status-pill-accent]="listing.stage === 'active'" [class.status-pill-secondary]="listing.stage === 'review'">
-                      {{ listing.stage }}
-                    </span>
-                  </div>
-
-                  <div class="mt-5 grid grid-cols-2 gap-3 text-sm text-[var(--muted)]">
-                    <div>
-                      <p class="text-[0.68rem] uppercase tracking-[0.22em]">Ask</p>
-                      <p class="mt-1 text-lg font-semibold text-[var(--ink)]">
-                        {{ listing.price | currency: 'USD' : 'symbol' : '1.0-0' }}
-                      </p>
-                    </div>
-                    <div>
-                      <p class="text-[0.68rem] uppercase tracking-[0.22em]">Property type</p>
-                      <p class="mt-1 text-lg font-semibold text-[var(--ink)]">{{ listing.propertyType }}</p>
-                    </div>
-                    <div>
-                      <p class="text-[0.68rem] uppercase tracking-[0.22em]">Leads</p>
-                      <p class="mt-1 text-lg font-semibold text-[var(--ink)]">{{ listing.leads }}</p>
-                    </div>
-                    <div>
-                      <p class="text-[0.68rem] uppercase tracking-[0.22em]">Saves</p>
-                      <p class="mt-1 text-lg font-semibold text-[var(--ink)]">{{ listing.saves }}</p>
-                    </div>
-                  </div>
-
-                  <div class="mt-5">
-                    <div class="flex items-center justify-between gap-4 text-xs uppercase tracking-[0.22em] text-[var(--muted)]">
-                      <span>Readiness</span>
-                      <span>{{ listing.completion }}%</span>
-                    </div>
-                    <div class="mt-2 h-2 overflow-hidden bg-[rgba(0,0,0,0.08)]">
-                      <div class="h-full bg-black" [style.width.%]="listing.completion"></div>
-                    </div>
-                  </div>
-
-                  <div class="mt-5 flex flex-wrap gap-3">
-                    <a class="btn-primary" [routerLink]="['/manage/listings', listing.id, 'edit']">Edit</a>
-                    <a class="btn-secondary" [routerLink]="['/listing', listing.id]">Preview</a>
-                  </div>
-                </div>
+        <div class="mt-6 grid gap-4 xl:grid-cols-3" cdkDropListGroup>
+          @for (column of pipelineColumns(); track column.stage) {
+            <section class="glass-panel min-h-[320px] p-4">
+              <div class="mb-4 flex items-center justify-between gap-3">
+                <h2 class="eyebrow">{{ column.label }}</h2>
+                <span class="stat-chip">{{ column.items.length }}</span>
               </div>
-            </article>
+              <div
+                cdkDropList
+                [cdkDropListData]="column.items"
+                [id]="column.stage"
+                [cdkDropListConnectedTo]="connectedStages(column.stage)"
+                class="min-h-[200px] space-y-3"
+                (cdkDropListDropped)="drop($event)"
+              >
+                @for (listing of column.items; track listing.id) {
+                  <div cdkDrag class="cursor-grab border border-[var(--line)] bg-white p-4 transition active:cursor-grabbing">
+                    <div class="flex items-start justify-between gap-3">
+                      <div class="min-w-0">
+                        <p class="truncate font-display text-lg leading-tight text-[var(--ink)]">{{ listing.title }}</p>
+                        <p class="mt-1 text-sm text-[var(--muted)]">{{ listing.neighborhood }}</p>
+                      </div>
+                      <span class="status-pill shrink-0" [class.status-pill-accent]="listing.stage === 'active'" [class.status-pill-secondary]="listing.stage === 'review'">
+                        {{ listing.stage }}
+                      </span>
+                    </div>
+                    <div class="mt-3 flex items-center justify-between gap-3 text-sm">
+                      <span class="font-semibold text-[var(--ink)]">{{ listing.price | currency: 'USD' : 'symbol' : '1.0-0' }}</span>
+                      <div class="flex gap-2">
+                        <a class="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--muted)] hover:text-[var(--ink)]" [routerLink]="['/manage/listings', listing.id, 'edit']">Edit</a>
+                        <a class="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--muted)] hover:text-[var(--ink)]" [routerLink]="['/listing', listing.id]">View</a>
+                      </div>
+                    </div>
+                    <div class="mt-3">
+                      <div class="h-1.5 overflow-hidden bg-[rgba(0,0,0,0.08)]">
+                        <div class="h-full bg-black" [style.width.%]="listing.completion"></div>
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
+            </section>
           }
         </div>
       }
@@ -116,24 +104,64 @@ export class ManageListingsPage {
   protected readonly loading = computed(() => this.listingsResource.isLoading());
   protected readonly listings = computed<ManagedListing[]>(() => this.listingsResource.value() ?? []);
 
+  private readonly stages: { stage: ListingStage; label: string; note: string }[] = [
+    { stage: 'active', label: 'Active', note: 'Public-facing inventory' },
+    { stage: 'review', label: 'Review', note: 'Waiting on QA and launch sign-off' },
+    { stage: 'draft', label: 'Draft', note: 'Still being assembled by the team' },
+  ];
+
   protected readonly pipelineSummary = computed(() => {
     const listings = this.listings();
-    return [
-      {
-        label: 'Active',
-        count: listings.filter((listing) => listing.stage === 'active').length,
-        note: 'Public-facing inventory',
-      },
-      {
-        label: 'Review',
-        count: listings.filter((listing) => listing.stage === 'review').length,
-        note: 'Waiting on QA and launch sign-off',
-      },
-      {
-        label: 'Draft',
-        count: listings.filter((listing) => listing.stage === 'draft').length,
-        note: 'Still being assembled by the team',
-      },
-    ];
+    return this.stages.map((s) => ({
+      label: s.label,
+      count: listings.filter((listing) => listing.stage === s.stage).length,
+      note: s.note,
+    }));
   });
+
+  protected readonly pipelineBoard = signal<Record<ListingStage, ManagedListing[]>>({
+    active: [],
+    review: [],
+    draft: [],
+  });
+
+  protected readonly pipelineColumns = computed(() => {
+    const board = this.pipelineBoard();
+    if (board.active.length || board.review.length || board.draft.length) {
+      return this.stages.map((s) => ({ ...s, items: board[s.stage] }));
+    }
+    const listings = this.listings();
+    return this.stages.map((s) => ({
+      ...s,
+      items: listings.filter((listing) => listing.stage === s.stage),
+    }));
+  });
+
+  protected connectedStages(current: ListingStage): string[] {
+    return this.stages.map((s) => s.stage).filter((s) => s !== current);
+  }
+
+  protected drop(event: CdkDragDrop<ManagedListing[]>) {
+    const board = this.pipelineBoard();
+    const currentBoard = {
+      active: [...(board.active.length || board.review.length || board.draft.length ? board.active : this.listings().filter((l) => l.stage === 'active'))],
+      review: [...(board.active.length || board.review.length || board.draft.length ? board.review : this.listings().filter((l) => l.stage === 'review'))],
+      draft: [...(board.active.length || board.review.length || board.draft.length ? board.draft : this.listings().filter((l) => l.stage === 'draft'))],
+    };
+
+    const prevStage = event.previousContainer.id as ListingStage;
+    const newStage = event.container.id as ListingStage;
+
+    if (prevStage === newStage) {
+      moveItemInArray(currentBoard[prevStage], event.previousIndex, event.currentIndex);
+    } else {
+      transferArrayItem(currentBoard[prevStage], currentBoard[newStage], event.previousIndex, event.currentIndex);
+      currentBoard[newStage][event.currentIndex] = {
+        ...currentBoard[newStage][event.currentIndex],
+        stage: newStage,
+      };
+    }
+
+    this.pipelineBoard.set(currentBoard);
+  }
 }
