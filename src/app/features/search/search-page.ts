@@ -14,6 +14,7 @@ import {
 } from '../../core/data/models';
 import { PropertyApiService } from '../../core/services/property-api.service';
 import { SavedPropertyStore } from '../../core/services/saved-property-store';
+import { SavedSearchStore } from '../../core/services/saved-search-store';
 import { CompareStore } from '../../core/services/compare-store';
 import { PropertyCard } from '../../shared/ui/property-card';
 import { PropertyQuickView } from '../../shared/ui/property-quick-view';
@@ -154,7 +155,8 @@ const EMPTY_SEARCH_RESPONSE: SearchResponse = {
           >
             Open house
           </button>
-          <button type="button" class="btn-secondary ml-auto" (click)="resetFilters()">Reset filters</button>
+          <button type="button" class="btn-secondary ml-auto" (click)="saveCurrentSearch()">Save search</button>
+          <button type="button" class="btn-secondary" (click)="resetFilters()">Reset filters</button>
         </div>
       </div>
 
@@ -245,6 +247,34 @@ const EMPTY_SEARCH_RESPONSE: SearchResponse = {
             <div class="glass-panel h-[496px] animate-pulse"></div>
           }
 
+          @if (savedSearchStore.count() > 0) {
+            <section class="glass-panel p-5">
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <p class="eyebrow">Saved searches</p>
+                  <h2 class="mt-2 font-display text-[2rem] leading-none text-[var(--ink)]">Quick filters</h2>
+                </div>
+                <span class="stat-chip">{{ savedSearchStore.count() }}</span>
+              </div>
+              <div class="mt-5 space-y-3">
+                @for (search of savedSearchStore.searches(); track search.id) {
+                  <div class="rounded-[22px] border border-[var(--line)] bg-white/72 px-4 py-4">
+                    <div class="flex items-start justify-between gap-3">
+                      <div>
+                        <p class="text-base font-semibold text-[var(--ink)]">{{ search.name }}</p>
+                        <p class="mt-1 text-sm text-[var(--muted)]">
+                          {{ search.filters.beds }}+ beds · {{ search.filters.maxPrice | currency: 'USD' : 'symbol' : '1.0-0' }} max
+                        </p>
+                      </div>
+                      <button type="button" class="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--muted)] hover:text-[var(--ink)]" (click)="savedSearchStore.remove(search.id)">×</button>
+                    </div>
+                    <button type="button" class="btn-secondary mt-3 w-full justify-center" (click)="loadSavedSearch(search.filters)">Apply</button>
+                  </div>
+                }
+              </div>
+            </section>
+          }
+
           <section class="glass-panel p-5">
             <div class="flex items-center justify-between gap-3">
               <div>
@@ -284,6 +314,7 @@ const EMPTY_SEARCH_RESPONSE: SearchResponse = {
 export class SearchPage {
   private readonly api = inject(PropertyApiService);
   protected readonly savedStore = inject(SavedPropertyStore);
+  protected readonly savedSearchStore = inject(SavedSearchStore);
   protected readonly compareStore = inject(CompareStore);
   protected readonly quickView = inject(PropertyQuickView);
 
@@ -371,6 +402,21 @@ export class SearchPage {
 
   protected typeCount(type: PropertyType) {
     return this.results().filterMetadata.propertyTypeCounts.find((entry) => entry.type === type)?.count ?? 0;
+  }
+
+  protected saveCurrentSearch() {
+    const filters = this.filters();
+    const parts: string[] = [];
+    if (filters.query) parts.push(filters.query);
+    if (filters.propertyTypes.length) parts.push(filters.propertyTypes.join(', '));
+    if (filters.beds > DEFAULT_SEARCH_FILTERS.beds) parts.push(`${filters.beds}+ beds`);
+    const name = parts.length > 0 ? parts.join(' · ') : `Search ${this.savedSearchStore.count() + 1}`;
+    this.savedSearchStore.save(name, filters);
+  }
+
+  protected loadSavedSearch(filters: SearchFilters) {
+    this.filters.set({ ...filters });
+    this.page.set(1);
   }
 
   protected trackByPropertyId(_index: number, property: PropertySummary) {
