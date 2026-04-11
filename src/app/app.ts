@@ -25,7 +25,8 @@ import { filter, map, startWith } from 'rxjs';
               <a
                 [routerLink]="item.path"
                 routerLinkActive="bg-[var(--ink)] text-white"
-                [attr.aria-current]="null"
+                #rla="routerLinkActive"
+                [attr.aria-current]="rla.isActive ? 'page' : null"
                 class="group flex items-center justify-between border border-[var(--line)] bg-white px-4 py-3 text-sm font-semibold text-[var(--ink)] transition hover:border-[var(--ink)]"
               >
                 <span class="flex items-center gap-3">
