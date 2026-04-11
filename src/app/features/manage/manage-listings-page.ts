@@ -37,7 +37,13 @@ import { PropertyApiService } from '../../core/services/property-api.service';
         }
       </div>
 
-      @if (loading()) {
+      @if (error()) {
+        <div class="mt-6 glass-panel p-8 text-center">
+          <p class="eyebrow">Error</p>
+          <p class="mt-3 font-display text-[2rem] text-[var(--ink)]">Listings could not be loaded.</p>
+          <button type="button" class="btn-primary mt-6" (click)="listingsResource.reload()">Retry</button>
+        </div>
+      } @else if (loading()) {
         <div class="mt-6 grid gap-4 xl:grid-cols-2">
           @for (placeholder of placeholders; track placeholder) {
             <div class="glass-panel h-[220px] animate-pulse"></div>
@@ -97,11 +103,12 @@ export class ManageListingsPage {
 
   protected readonly placeholders = [1, 2, 3, 4];
 
-  private readonly listingsResource = rxResource({
+  protected readonly listingsResource = rxResource({
     stream: () => this.api.getManagedListings(),
   });
 
   protected readonly loading = computed(() => this.listingsResource.isLoading());
+  protected readonly error = computed(() => this.listingsResource.error());
   protected readonly listings = computed<ManagedListing[]>(() => this.listingsResource.value() ?? []);
 
   private readonly stages: { stage: ListingStage; label: string; note: string }[] = [

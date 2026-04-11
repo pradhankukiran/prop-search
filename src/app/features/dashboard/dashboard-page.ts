@@ -34,7 +34,13 @@ const EMPTY_DASHBOARD: DashboardOverview = {
         </div>
       </div>
 
-      @if (loading()) {
+      @if (error()) {
+        <div class="mt-6 glass-panel p-8 text-center">
+          <p class="eyebrow">Error</p>
+          <p class="mt-3 font-display text-[2rem] text-[var(--ink)]">Dashboard data could not be loaded.</p>
+          <button type="button" class="btn-primary mt-6" (click)="overviewResource.reload()">Retry</button>
+        </div>
+      } @else if (loading()) {
         <div class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           @for (placeholder of placeholders; track placeholder) {
             <div class="glass-panel h-[180px] animate-pulse"></div>
@@ -143,11 +149,12 @@ export class DashboardPage {
 
   protected readonly placeholders = [1, 2, 3, 4];
 
-  private readonly overviewResource = rxResource({
+  protected readonly overviewResource = rxResource({
     stream: () => this.api.getDashboardOverview(),
   });
 
   protected readonly loading = computed(() => this.overviewResource.isLoading());
+  protected readonly error = computed(() => this.overviewResource.error());
   protected readonly overview = computed(() => this.overviewResource.value() ?? EMPTY_DASHBOARD);
 
   protected readonly viewsPolyline = computed(() => this.buildPolyline('views', 11_500));

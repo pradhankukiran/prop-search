@@ -167,6 +167,12 @@ import { SavedPropertyStore } from '../../core/services/saved-property-store';
         </div>
       } @else if (loading()) {
         <div class="glass-panel h-[560px] animate-pulse"></div>
+      } @else if (error()) {
+        <div class="glass-panel p-8 text-center">
+          <p class="eyebrow">Error</p>
+          <p class="mt-3 font-display text-[2rem] text-[var(--ink)]">Something went wrong loading this listing.</p>
+          <a class="btn-primary mt-6" routerLink="/search">Back to search</a>
+        </div>
       } @else {
         <div class="glass-panel p-8 text-center">
           <p class="eyebrow">Unavailable</p>
@@ -192,4 +198,5 @@ export class ListingPage {
 
   protected readonly loading = computed(() => this.propertyResource.isLoading());
   protected readonly property = computed(() => this.propertyResource.value());
+  protected readonly error = computed(() => this.propertyResource.error());
 }
