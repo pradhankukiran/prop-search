@@ -77,6 +77,7 @@ export class QuickViewPanel {
 export class PropertyQuickView {
   private readonly overlay = inject(Overlay);
   private currentRef: OverlayRef | null = null;
+  private subs: { unsubscribe(): void }[] = [];
 
   open(property: PropertySummary) {
     this.close();
@@ -98,13 +99,17 @@ export class PropertyQuickView {
     componentRef.instance.property.set(property);
     componentRef.instance.setOverlayRef(this.currentRef);
 
-    this.currentRef.backdropClick().subscribe(() => this.close());
-    this.currentRef.keydownEvents().subscribe((event) => {
-      if (event.key === 'Escape') this.close();
-    });
+    this.subs.push(
+      this.currentRef.backdropClick().subscribe(() => this.close()),
+      this.currentRef.keydownEvents().subscribe((event) => {
+        if (event.key === 'Escape') this.close();
+      }),
+    );
   }
 
   close() {
+    this.subs.forEach((s) => s.unsubscribe());
+    this.subs = [];
     this.currentRef?.dispose();
     this.currentRef = null;
   }
