@@ -61,6 +61,7 @@ export class App {
     { path: '/search', label: 'Search', short: 'Live', icon: '⌘' },
     { path: '/dashboard', label: 'Dashboard', short: 'Ops', icon: '◔' },
     { path: '/manage/listings', label: 'Manage Listings', short: 'CRM', icon: '▣' },
+    { path: '/compare', label: 'Compare', short: 'Eval', icon: '⇔' },
     { path: '/saved', label: 'Saved', short: 'Sync', icon: '♥' },
   ] as const;
 
@@ -82,6 +83,10 @@ export class App {
 
     if (url.startsWith('/manage')) {
       return 'Listing operations';
+    }
+
+    if (url.startsWith('/compare')) {
+      return 'Property comparison';
     }
 
     if (url.startsWith('/saved')) {

@@ -43,6 +43,12 @@ export const routes: Routes = [
       import('./features/manage/listing-editor-page').then((module) => module.ListingEditorPage),
   },
   {
+    path: 'compare',
+    title: 'Compare Properties',
+    loadComponent: () =>
+      import('./features/compare/compare-page').then((module) => module.ComparePage),
+  },
+  {
     path: 'saved',
     title: 'Saved Properties',
     loadComponent: () =>

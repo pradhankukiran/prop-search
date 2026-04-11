@@ -14,6 +14,7 @@ import {
 } from '../../core/data/models';
 import { PropertyApiService } from '../../core/services/property-api.service';
 import { SavedPropertyStore } from '../../core/services/saved-property-store';
+import { CompareStore } from '../../core/services/compare-store';
 import { PropertyCard } from '../../shared/ui/property-card';
 import { PropertyQuickView } from '../../shared/ui/property-quick-view';
 import { MarketMap } from '../../shared/ui/market-map';
@@ -205,9 +206,11 @@ const EMPTY_SEARCH_RESPONSE: SearchResponse = {
                     [isSaved]="savedStore.isSaved(property.id)"
                     [saving]="savedStore.isSaving(property.id)"
                     [selected]="selectedPropertyId() === property.id"
+                    [comparing]="compareStore.isComparing(property.id)"
                     (selectProperty)="selectedPropertyId.set($event)"
                     (toggleSaved)="savedStore.toggle($event)"
                     (quickView)="quickView.open($event)"
+                    (toggleCompare)="compareStore.toggle($event)"
                   />
                 </div>
               </div>
@@ -281,6 +284,7 @@ const EMPTY_SEARCH_RESPONSE: SearchResponse = {
 export class SearchPage {
   private readonly api = inject(PropertyApiService);
   protected readonly savedStore = inject(SavedPropertyStore);
+  protected readonly compareStore = inject(CompareStore);
   protected readonly quickView = inject(PropertyQuickView);
 
   protected readonly propertyTypes = PROPERTY_TYPES;

@@ -101,6 +101,22 @@ import type { PropertySummary } from '../../core/data/models';
               >
                 Quick view
               </button>
+              <button
+                type="button"
+                class="border px-3 py-2 text-xs font-semibold uppercase tracking-[0.22em] transition"
+                [class.border-[var(--ink)]]="comparing()"
+                [class.bg-[var(--ink)]]="comparing()"
+                [class.text-white]="comparing()"
+                [class.border-[var(--line)]]="!comparing()"
+                [class.text-[var(--muted)]]="!comparing()"
+                [class.hover:border-[var(--ink)]]="!comparing()"
+                [class.hover:text-[var(--ink)]]="!comparing()"
+                [attr.aria-label]="comparing() ? 'Remove ' + property().title + ' from comparison' : 'Compare ' + property().title"
+                [attr.aria-pressed]="comparing()"
+                (click)="toggleCompare.emit(property())"
+              >
+                {{ comparing() ? 'Comparing' : 'Compare' }}
+              </button>
               <div class="grid grid-cols-2 gap-3 text-right text-sm text-[var(--muted)]">
                 <div>
                   <p class="text-[0.68rem] uppercase tracking-[0.22em]">Yield</p>
@@ -124,7 +140,10 @@ export class PropertyCard {
   readonly saving = input(false);
   readonly selected = input(false);
 
+  readonly comparing = input(false);
+
   readonly selectProperty = output<string>();
   readonly toggleSaved = output<PropertySummary>();
   readonly quickView = output<PropertySummary>();
+  readonly toggleCompare = output<PropertySummary>();
 }
