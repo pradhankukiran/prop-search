@@ -161,6 +161,7 @@ export class DashboardPage {
   protected readonly leadsPolyline = computed(() => this.buildPolyline('leads', 80));
 
   private buildPolyline(key: 'views' | 'leads', maxValue: number) {
+    if (maxValue === 0) return '';
     return this.overview()
       .trend
       .map((point, index) => {
