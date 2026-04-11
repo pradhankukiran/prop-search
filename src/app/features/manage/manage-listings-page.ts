@@ -1,4 +1,4 @@
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { CurrencyPipe } from '@angular/common';
 import { type CdkDragDrop, CdkDrag, CdkDropList, moveItemInArray, transferArrayItem } from '@angular/cdk/drag-drop';
 import { Component, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
@@ -8,7 +8,7 @@ import { PropertyApiService } from '../../core/services/property-api.service';
 
 @Component({
   selector: 'app-manage-listings-page',
-  imports: [CurrencyPipe, DatePipe, RouterLink, CdkDropList, CdkDrag],
+  imports: [CurrencyPipe, RouterLink, CdkDropList, CdkDrag],
   template: `
     <section class="page-shell">
       <div class="hero-panel overflow-hidden px-6 py-6 md:px-8 md:py-8">
