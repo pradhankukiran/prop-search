@@ -1,11 +1,11 @@
-import { CurrencyPipe, DecimalPipe } from '@angular/common';
+import { CurrencyPipe, DecimalPipe, NgOptimizedImage } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CompareStore } from '../../core/services/compare-store';
 
 @Component({
   selector: 'app-compare-page',
-  imports: [CurrencyPipe, DecimalPipe, RouterLink],
+  imports: [CurrencyPipe, DecimalPipe, NgOptimizedImage, RouterLink],
   template: `
     <section class="page-shell">
       <div class="hero-panel overflow-hidden px-6 py-6 md:px-8 md:py-8">
@@ -36,7 +36,7 @@ import { CompareStore } from '../../core/services/compare-store';
         <div class="mt-6" [style.grid-template-columns]="'repeat(' + store.count() + ', minmax(0, 1fr))'" style="display: grid; gap: 1rem;">
           @for (property of store.items(); track property.id) {
             <article class="glass-panel overflow-hidden">
-              <img class="h-[200px] w-full object-cover" [src]="property.coverImage" [alt]="property.title" />
+              <img class="h-[200px] w-full object-cover" [ngSrc]="property.coverImage" [alt]="property.title" width="400" height="200" />
               <div class="p-5">
                 <div class="flex items-start justify-between gap-3">
                   <div>

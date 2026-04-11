@@ -1,4 +1,4 @@
-import { CurrencyPipe, DecimalPipe } from '@angular/common';
+import { CurrencyPipe, DecimalPipe, NgOptimizedImage } from '@angular/common';
 import { Component, inject, Injectable, signal } from '@angular/core';
 import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
@@ -7,7 +7,7 @@ import type { PropertySummary } from '../../core/data/models';
 
 @Component({
   selector: 'app-quick-view-panel',
-  imports: [CurrencyPipe, DecimalPipe, RouterLink],
+  imports: [CurrencyPipe, DecimalPipe, NgOptimizedImage, RouterLink],
   template: `
     @if (property(); as property) {
       <div class="w-[420px] max-h-[80vh] overflow-y-auto border border-[var(--line)] bg-white p-6 shadow-[0_24px_64px_rgba(0,0,0,0.18)]">
@@ -19,7 +19,7 @@ import type { PropertySummary } from '../../core/data/models';
           <button type="button" class="btn-secondary" aria-label="Close quick view" (click)="close()">Close</button>
         </div>
 
-        <img class="mt-4 h-[200px] w-full object-cover" [src]="property.coverImage" [alt]="property.title" />
+        <img class="mt-4 h-[200px] w-full object-cover" [ngSrc]="property.coverImage" [alt]="property.title" width="420" height="200" />
 
         <div class="mt-4 grid grid-cols-3 gap-3">
           <div class="border border-[var(--line)] bg-white p-3">

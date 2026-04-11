@@ -1,11 +1,11 @@
-import { CurrencyPipe, DecimalPipe } from '@angular/common';
+import { CurrencyPipe, DecimalPipe, NgOptimizedImage } from '@angular/common';
 import { Component, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { PropertySummary } from '../../core/data/models';
 
 @Component({
   selector: 'app-property-card',
-  imports: [CurrencyPipe, DecimalPipe, RouterLink],
+  imports: [CurrencyPipe, DecimalPipe, NgOptimizedImage, RouterLink],
   template: `
     <article
       class="group h-[224px] overflow-hidden border bg-white transition duration-200"
@@ -24,8 +24,9 @@ import type { PropertySummary } from '../../core/data/models';
         >
           <img
             class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
-            [src]="property().coverImage"
+            [ngSrc]="property().coverImage"
             [alt]="property().title"
+            fill
           />
           <div class="absolute inset-x-0 bottom-0 h-24 bg-black/50"></div>
           <div class="absolute left-4 top-4 flex flex-wrap gap-2">
