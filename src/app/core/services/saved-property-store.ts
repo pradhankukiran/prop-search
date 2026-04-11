@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import type { Observable } from 'rxjs';
 import { finalize } from 'rxjs';
 import type { PropertySummary } from '../data/models';
@@ -7,6 +8,7 @@ import type { PropertySummary } from '../data/models';
 @Injectable({ providedIn: 'root' })
 export class SavedPropertyStore {
   private readonly http = inject(HttpClient);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly loading = signal(true);
   readonly savingIds = signal<string[]>([]);
@@ -21,7 +23,10 @@ export class SavedPropertyStore {
     this.loading.set(true);
     this.http
       .get<PropertySummary[]>('/api/saved-properties')
-      .pipe(finalize(() => this.loading.set(false)))
+      .pipe(
+        finalize(() => this.loading.set(false)),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe({
         next: (items) => this.savedItems.set(items),
         error: () => this.savedItems.set([]),
@@ -46,7 +51,7 @@ export class SavedPropertyStore {
       ? this.http.delete<null>(`/api/saved-properties/${property.id}`)
       : this.http.post<PropertySummary>(`/api/saved-properties/${property.id}`, {});
 
-    request.pipe(finalize(() => this.markSaving(property.id, false))).subscribe({
+    request.pipe(finalize(() => this.markSaving(property.id, false)), takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (response) => {
         if (response) {
           this.savedItems.update((items) => {
