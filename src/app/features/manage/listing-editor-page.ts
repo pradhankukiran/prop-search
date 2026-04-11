@@ -1,6 +1,6 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { Component, computed, DestroyRef, inject, linkedSignal, signal } from '@angular/core';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, finalize, forkJoin, map, of, startWith, switchMap, tap } from 'rxjs';
@@ -150,6 +150,7 @@ export class ListingEditorPage {
   private readonly api = inject(PropertyApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly propertyTypes = PROPERTY_TYPES;
   protected readonly listingStages = LISTING_STAGES;
@@ -217,6 +218,7 @@ export class ListingEditorPage {
             finalize(() => this.loading.set(false)),
           );
         }),
+        takeUntilDestroyed(),
       )
       .subscribe((payload) => {
         if (!payload) {
@@ -251,7 +253,7 @@ export class ListingEditorPage {
       ? this.api.updateManagedListing(this.editingId()!, payload)
       : this.api.createManagedListing(payload);
 
-    request.pipe(finalize(() => this.saving.set(false))).subscribe({
+    request.pipe(finalize(() => this.saving.set(false)), takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => void this.router.navigateByUrl('/manage/listings'),
       error: () => undefined,
     });
