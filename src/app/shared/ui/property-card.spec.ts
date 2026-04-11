@@ -23,8 +23,8 @@ describe('PropertyCard', () => {
     });
     fixture.detectChanges();
 
-    const buttons = fixture.nativeElement.querySelectorAll('button');
-    (buttons[0] as HTMLButtonElement).click();
+    const mapBtn = fixture.nativeElement.querySelector(`[aria-label="View ${property.title} on map"]`) as HTMLButtonElement;
+    mapBtn.click();
 
     expect(selectedId).toBe(property.id);
   });
@@ -40,8 +40,8 @@ describe('PropertyCard', () => {
     });
     fixture.detectChanges();
 
-    const buttons = fixture.nativeElement.querySelectorAll('button');
-    (buttons[1] as HTMLButtonElement).click();
+    const saveBtn = fixture.nativeElement.querySelector(`[aria-label="Save ${property.title}"]`) as HTMLButtonElement;
+    saveBtn.click();
 
     expect(savedId).toBe(property.id);
   });

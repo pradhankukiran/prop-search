@@ -1,11 +1,11 @@
-import { CurrencyPipe, DecimalPipe, NgOptimizedImage } from '@angular/common';
+import { NgOptimizedImage } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CompareStore } from '../../core/services/compare-store';
 
 @Component({
   selector: 'app-compare-page',
-  imports: [CurrencyPipe, DecimalPipe, NgOptimizedImage, RouterLink],
+  imports: [NgOptimizedImage, RouterLink],
   template: `
     <section class="page-shell">
       <div class="hero-panel overflow-hidden px-6 py-6 md:px-8 md:py-8">

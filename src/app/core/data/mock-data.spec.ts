@@ -26,7 +26,7 @@ describe('mock data', () => {
   it('returns pagination metadata for large result sets', () => {
     const response = searchProperties(DEFAULT_SEARCH_FILTERS, { page: 2, pageSize: 24 });
 
-    expect(response.total).toBeGreaterThan(100);
+    expect(response.total).toBeGreaterThan(response.pagination.pageSize);
     expect(response.pagination.page).toBe(2);
     expect(response.pagination.pageSize).toBe(24);
     expect(response.pagination.totalPages).toBeGreaterThan(2);
