@@ -3,7 +3,7 @@ import { type CdkDragDrop, CdkDrag, CdkDropList, moveItemInArray, transferArrayI
 import { Component, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import type { ListingStage, ManagedListing } from '../../core/data/models';
+import { LISTING_STAGES, type ListingStage, type ManagedListing } from '../../core/data/models';
 import { PropertyApiService } from '../../core/services/property-api.service';
 
 @Component({
@@ -119,16 +119,12 @@ export class ManageListingsPage {
     }));
   });
 
-  protected readonly pipelineBoard = signal<Record<ListingStage, ManagedListing[]>>({
-    active: [],
-    review: [],
-    draft: [],
-  });
+  private readonly boardOverride = signal<Record<ListingStage, ManagedListing[]> | null>(null);
 
   protected readonly pipelineColumns = computed(() => {
-    const board = this.pipelineBoard();
-    if (board.active.length || board.review.length || board.draft.length) {
-      return this.stages.map((s) => ({ ...s, items: board[s.stage] }));
+    const override = this.boardOverride();
+    if (override) {
+      return this.stages.map((s) => ({ ...s, items: override[s.stage] }));
     }
     const listings = this.listings();
     return this.stages.map((s) => ({
@@ -141,27 +137,37 @@ export class ManageListingsPage {
     return this.stages.map((s) => s.stage).filter((s) => s !== current);
   }
 
-  protected drop(event: CdkDragDrop<ManagedListing[]>) {
-    const board = this.pipelineBoard();
-    const currentBoard = {
-      active: [...(board.active.length || board.review.length || board.draft.length ? board.active : this.listings().filter((l) => l.stage === 'active'))],
-      review: [...(board.active.length || board.review.length || board.draft.length ? board.review : this.listings().filter((l) => l.stage === 'review'))],
-      draft: [...(board.active.length || board.review.length || board.draft.length ? board.draft : this.listings().filter((l) => l.stage === 'draft'))],
-    };
+  private isListingStage(value: string): value is ListingStage {
+    return (LISTING_STAGES as readonly string[]).includes(value);
+  }
 
-    const prevStage = event.previousContainer.id as ListingStage;
-    const newStage = event.container.id as ListingStage;
+  private snapshotBoard(): Record<ListingStage, ManagedListing[]> {
+    const columns = this.pipelineColumns();
+    return {
+      active: [...(columns.find((c) => c.stage === 'active')?.items ?? [])],
+      review: [...(columns.find((c) => c.stage === 'review')?.items ?? [])],
+      draft: [...(columns.find((c) => c.stage === 'draft')?.items ?? [])],
+    };
+  }
+
+  protected drop(event: CdkDragDrop<ManagedListing[]>) {
+    const prevStage = event.previousContainer.id;
+    const newStage = event.container.id;
+
+    if (!this.isListingStage(prevStage) || !this.isListingStage(newStage)) return;
+
+    const board = this.snapshotBoard();
 
     if (prevStage === newStage) {
-      moveItemInArray(currentBoard[prevStage], event.previousIndex, event.currentIndex);
+      moveItemInArray(board[prevStage], event.previousIndex, event.currentIndex);
     } else {
-      transferArrayItem(currentBoard[prevStage], currentBoard[newStage], event.previousIndex, event.currentIndex);
-      currentBoard[newStage][event.currentIndex] = {
-        ...currentBoard[newStage][event.currentIndex],
+      transferArrayItem(board[prevStage], board[newStage], event.previousIndex, event.currentIndex);
+      board[newStage][event.currentIndex] = {
+        ...board[newStage][event.currentIndex],
         stage: newStage,
       };
     }
 
-    this.pipelineBoard.set(currentBoard);
+    this.boardOverride.set(board);
   }
 }
