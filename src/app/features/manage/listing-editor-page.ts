@@ -1,5 +1,5 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, computed, DestroyRef, inject, linkedSignal, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -185,10 +185,7 @@ export class ListingEditorPage {
     { initialValue: null },
   );
 
-  protected readonly attemptedSubmit = linkedSignal({
-    source: this.editingId,
-    computation: () => false,
-  });
+  protected readonly attemptedSubmit = signal(false);
 
   protected readonly formValue = toSignal(
     this.form.valueChanges.pipe(startWith(this.form.getRawValue())),
@@ -221,6 +218,7 @@ export class ListingEditorPage {
         takeUntilDestroyed(),
       )
       .subscribe((payload) => {
+        this.attemptedSubmit.set(false);
         if (!payload) {
           return;
         }
@@ -249,8 +247,9 @@ export class ListingEditorPage {
 
     this.saving.set(true);
     const payload = this.form.getRawValue() as ListingDraftPayload;
-    const request = this.editingId()
-      ? this.api.updateManagedListing(this.editingId()!, payload)
+    const id = this.editingId();
+    const request = id
+      ? this.api.updateManagedListing(id, payload)
       : this.api.createManagedListing(payload);
 
     request.pipe(finalize(() => this.saving.set(false)), takeUntilDestroyed(this.destroyRef)).subscribe({
