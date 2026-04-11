@@ -116,30 +116,4 @@ export const handlers = [
     const removed = removeSavedProperty(String(params['id']));
     return new HttpResponse(null, { status: removed ? 204 : 404 });
   }),
-  http.get('*', async ({ request }) => {
-    const url = new URL(request.url);
-    const isDocumentNavigation =
-      request.mode === 'navigate' || request.destination === 'document';
-
-    if (
-      !isDocumentNavigation ||
-      url.pathname.startsWith('/api') ||
-      url.pathname.startsWith('/mockServiceWorker.js') ||
-      /\.[a-z0-9]+$/i.test(url.pathname)
-    ) {
-      return;
-    }
-
-    const appShell = await fetch('/');
-
-    if (!appShell.ok) {
-      return;
-    }
-
-    return new HttpResponse(await appShell.text(), {
-      headers: {
-        'Content-Type': 'text/html',
-      },
-    });
-  }),
 ];
