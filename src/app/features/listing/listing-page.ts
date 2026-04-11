@@ -32,7 +32,7 @@ import { SavedPropertyStore } from '../../core/services/saved-property-store';
                     {{ property.title }}
                   </h1>
                 </div>
-                <button type="button" class="btn-secondary !border-white/30 !text-white hover:!bg-white/20" (click)="savedStore.toggle(property)">
+                <button type="button" class="btn-secondary !border-white/30 !text-white hover:!bg-white/20" [attr.aria-pressed]="savedStore.isSaved(property.id)" [attr.aria-label]="savedStore.isSaved(property.id) ? 'Remove ' + property.title + ' from saved' : 'Save ' + property.title" (click)="savedStore.toggle(property)">
                   {{ savedStore.isSaved(property.id) ? 'Saved' : 'Save listing' }}
                 </button>
               </div>

@@ -29,7 +29,7 @@ import { PropertyApiService } from '../../core/services/property-api.service';
           @if (loading()) {
             <div class="h-[560px] animate-pulse rounded-[28px] bg-white/60"></div>
           } @else {
-            <form class="space-y-5" [formGroup]="form" (ngSubmit)="submit()">
+            <form class="space-y-5" [formGroup]="form" (ngSubmit)="submit()" aria-label="Listing editor form">
               <div class="grid gap-5 md:grid-cols-2">
                 <label class="space-y-2 md:col-span-2">
                   <span class="eyebrow">Headline</span>
@@ -90,7 +90,7 @@ import { PropertyApiService } from '../../core/services/property-api.service';
               </div>
 
               @if (form.invalid && attemptedSubmit()) {
-                <div class="rounded-[22px] border border-[rgba(212,128,93,0.32)] bg-[rgba(212,128,93,0.1)] px-4 py-3 text-sm text-[var(--ink)]">
+                <div role="alert" class="rounded-[22px] border border-[rgba(212,128,93,0.32)] bg-[rgba(212,128,93,0.1)] px-4 py-3 text-sm text-[var(--ink)]">
                   Complete every field before saving. The form stays strict to keep the data contract clean.
                 </div>
               }

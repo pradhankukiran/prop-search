@@ -19,6 +19,7 @@ import type { PropertySummary } from '../../core/data/models';
         <button
           type="button"
           class="relative h-full overflow-hidden text-left"
+          [attr.aria-label]="'View ' + property().title + ' on map'"
           (click)="selectProperty.emit(property().id)"
         >
           <img
@@ -59,6 +60,8 @@ import type { PropertySummary } from '../../core/data/models';
             <button
               type="button"
               class="border border-[var(--line)] px-3 py-2 text-xs font-semibold uppercase tracking-[0.22em] text-[var(--ink)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              [attr.aria-label]="isSaved() ? 'Remove ' + property().title + ' from saved' : 'Save ' + property().title"
+              [attr.aria-pressed]="isSaved()"
               (click)="toggleSaved.emit(property())"
             >
               @if (saving()) {

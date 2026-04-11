@@ -20,11 +20,12 @@ import { filter, map, startWith } from 'rxjs';
             <a class="btn-secondary hidden md:inline-flex" routerLink="/manage/listings/new">Create listing</a>
           </div>
 
-          <nav class="mt-8 space-y-2">
+          <nav class="mt-8 space-y-2" aria-label="Main navigation">
             @for (item of navItems; track item.path) {
               <a
                 [routerLink]="item.path"
                 routerLinkActive="bg-[var(--ink)] text-white"
+                [attr.aria-current]="null"
                 class="group flex items-center justify-between border border-[var(--line)] bg-white px-4 py-3 text-sm font-semibold text-[var(--ink)] transition hover:border-[var(--ink)]"
               >
                 <span class="flex items-center gap-3">
@@ -46,7 +47,7 @@ import { filter, map, startWith } from 'rxjs';
           </div>
         </aside>
 
-        <main class="min-w-0">
+        <main class="min-w-0" id="main-content" role="main">
           <router-outlet />
         </main>
       </div>

@@ -15,7 +15,7 @@ import type { PropertySummary } from '../../core/data/models';
         <span class="stat-chip">{{ properties().length }} markers</span>
       </div>
 
-      <div class="map-surface relative mt-5 h-[420px] overflow-hidden border border-[var(--line)] bg-[#f3f4f6]">
+      <div class="map-surface relative mt-5 h-[420px] overflow-hidden border border-[var(--line)] bg-[#f3f4f6]" role="region" aria-label="Property market map">
         <div class="map-grid absolute inset-0 opacity-50"></div>
 
         @for (property of properties(); track property.id) {
@@ -24,6 +24,8 @@ import type { PropertySummary } from '../../core/data/models';
             class="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-2 text-left"
             [style.left.%]="property.mapPoint.x"
             [style.top.%]="property.mapPoint.y"
+            [attr.aria-label]="property.title + ' — ' + (property.price | currency: 'USD' : 'symbol' : '1.0-0')"
+            [attr.aria-pressed]="property.id === selectedId()"
             (click)="propertySelected.emit(property.id)"
           >
             <span

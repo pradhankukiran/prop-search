@@ -62,10 +62,10 @@ const EMPTY_SEARCH_RESPONSE: SearchResponse = {
             Live HTTP mocks, signal-driven filters, and a virtualized result list.
           </p>
         </div>
-        <div class="grid gap-3 sm:grid-cols-3">
+        <div class="grid gap-3 sm:grid-cols-3" aria-live="polite" aria-atomic="true">
           <div class="border border-[var(--line)] bg-white px-4 py-4">
-            <p class="eyebrow">Matches</p>
-            <p class="mt-2 text-2xl font-semibold tracking-tight text-[var(--ink)]">{{ results().total }}</p>
+            <p class="eyebrow" id="match-count-label">Matches</p>
+            <p class="mt-2 text-2xl font-semibold tracking-tight text-[var(--ink)]" aria-labelledby="match-count-label">{{ results().total }}</p>
           </div>
           <div class="border border-[var(--line)] bg-white px-4 py-4">
             <p class="eyebrow">Average ask</p>
@@ -82,7 +82,7 @@ const EMPTY_SEARCH_RESPONSE: SearchResponse = {
         </div>
       </div>
 
-      <div class="glass-panel mt-6 p-5">
+      <div class="glass-panel mt-6 p-5" role="search" aria-label="Property filters">
         <div class="grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_repeat(4,minmax(0,1fr))]">
           <label class="space-y-2">
             <span class="eyebrow">Search</span>
@@ -211,21 +211,21 @@ const EMPTY_SEARCH_RESPONSE: SearchResponse = {
               </div>
             </cdk-virtual-scroll-viewport>
 
-            <div class="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--line)] pt-4 text-sm text-[var(--muted)]">
-              <p>
+            <nav class="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--line)] pt-4 text-sm text-[var(--muted)]" aria-label="Search results pagination">
+              <p aria-live="polite">
                 Showing {{ results().pagination.from }}-{{ results().pagination.to }} of
                 {{ results().pagination.total }} results
               </p>
               <div class="flex items-center gap-2">
                 <span class="text-xs uppercase tracking-[0.22em]">Page {{ results().pagination.page }} / {{ results().pagination.totalPages }}</span>
-                <button type="button" class="btn-secondary" [disabled]="!results().pagination.hasPreviousPage" (click)="goToPage(results().pagination.page - 1)">
+                <button type="button" class="btn-secondary" [disabled]="!results().pagination.hasPreviousPage" (click)="goToPage(results().pagination.page - 1)" aria-label="Go to previous page">
                   Previous
                 </button>
-                <button type="button" class="btn-secondary" [disabled]="!results().pagination.hasNextPage" (click)="goToPage(results().pagination.page + 1)">
+                <button type="button" class="btn-secondary" [disabled]="!results().pagination.hasNextPage" (click)="goToPage(results().pagination.page + 1)" aria-label="Go to next page">
                   Next
                 </button>
               </div>
-            </div>
+            </nav>
           }
         </section>
 
